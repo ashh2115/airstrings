@@ -474,7 +474,7 @@ function updateStageStatus() {
   }
   stageLabel.textContent = cameraStream ? "HAND TRACKING ACTIVE" : "READY TO DRAW";
   stageHint.textContent = cameraStream
-    ? "PINCH TO DRAW · SWIPE TO PLAY"
+    ? "PINCH TO DRAW · ONE INDEX FINGER TO PLAY"
     : "DRAG TO DRAW · CLICK TO PLAY";
 }
 
