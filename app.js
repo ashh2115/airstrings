@@ -45,6 +45,7 @@ let cameraStream;
 let audioContext;
 let latestHands = [];
 let lastVideoTime = -1;
+let lastDetectionTimestamp = -1;
 const handStates = new Map();
 const drafts = new Map();
 const POINTER_DRAFT_ID = "pointer";
@@ -572,21 +573,27 @@ function drawFrame(time) {
     const videoTime = video.currentTime;
     if (videoTime !== lastVideoTime) {
       lastVideoTime = videoTime;
-      const result = handLandmarker.detectForVideo(video, videoTime * 1000);
-      const classifications = result.handedness || result.handednesses || [];
-      latestHands = result.landmarks.map((landmarks, index) => {
-        const category = classifications[index] && classifications[index][0];
-        const label = category && (category.categoryName || category.displayName);
-        return { id: label ? `hand-${label}` : `hand-${index}`, landmarks };
-      });
-      const visibleHands = new Set();
-      latestHands.forEach(hand => {
-        visibleHands.add(hand.id);
-        handleHandGesture(hand.landmarks, hand.id, width, height);
-      });
-      Array.from(handStates.keys()).forEach(handId => {
-        if (!visibleHands.has(handId)) handleMissingHand(handId);
-      });
+      const timestamp = Math.max(performance.now(), lastDetectionTimestamp + 1);
+      lastDetectionTimestamp = timestamp;
+      try {
+        const result = handLandmarker.detectForVideo(video, timestamp);
+        const classifications = result.handedness || result.handednesses || [];
+        latestHands = result.landmarks.map((landmarks, index) => {
+          const category = classifications[index] && classifications[index][0];
+          const label = category && (category.categoryName || category.displayName);
+          return { id: label ? `hand-${label}` : `hand-${index}`, landmarks };
+        });
+        const visibleHands = new Set();
+        latestHands.forEach(hand => {
+          visibleHands.add(hand.id);
+          handleHandGesture(hand.landmarks, hand.id, width, height);
+        });
+        Array.from(handStates.keys()).forEach(handId => {
+          if (!visibleHands.has(handId)) handleMissingHand(handId);
+        });
+      } catch (error) {
+        stopHandTracking(error);
+      }
     }
   }
 
@@ -595,6 +602,22 @@ function drawFrame(time) {
   drafts.forEach(draft => drawDraft(draft, width, height, time));
   latestHands.forEach((hand, index) => drawHand(hand.landmarks, width, height, index));
   animationFrame = requestAnimationFrame(drawFrame);
+}
+
+function stopHandTracking(error) {
+  console.error("Hand tracking stopped after a frame-processing error:", error);
+  if (handLandmarker) handLandmarker.close();
+  handLandmarker = undefined;
+  latestHands = [];
+  handStates.clear();
+  Array.from(drafts.entries()).forEach(([id, currentDraft]) => {
+    if (currentDraft.source === "hand") finishDrawing(id);
+  });
+  statusText.textContent = "Hand tracking error";
+  statusDot.classList.remove("active");
+  stageLabel.textContent = "TRACKING ERROR";
+  stageHint.textContent = "TOGGLE CAMERA OFF AND ON TO RETRY";
+  showToast("Hand tracking stopped. Toggle the camera off and on to retry.");
 }
 
 function ensureAudio() {
@@ -799,6 +822,7 @@ async function startCamera() {
     handStates.clear();
     latestHands = [];
     lastVideoTime = -1;
+    lastDetectionTimestamp = -1;
   } catch (error) {
     if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
     cameraStream = null;
@@ -825,6 +849,7 @@ function stopCamera() {
   handStates.clear();
   latestHands = [];
   lastVideoTime = -1;
+  lastDetectionTimestamp = -1;
   stage.classList.remove("camera-on");
   statusDot.classList.remove("active");
   cameraPrompt.classList.toggle("hidden", strings.length > 0);
