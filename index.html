@@ -56,6 +56,15 @@
                 <small>Camera stays on this device</small>
               </div>
               <div class="hand-legend"><span class="legend-point"></span> INDEX FINGERTIP · PLUCK</div>
+              <section class="instrument-info" id="instrumentInfo" aria-label="Selected instrument information">
+                <img id="instrumentImage" alt="">
+                <div class="instrument-info-copy">
+                  <span class="instrument-category" id="instrumentCategory"></span>
+                  <strong id="instrumentName"></strong>
+                  <span id="instrumentFacts"></span>
+                  <small id="instrumentRange"></small>
+                </div>
+              </section>
               <div class="pitch-readout" aria-live="polite">
                 <span class="pitch-caption">NOW PLAYING</span>
                 <strong id="pitchName">—</strong>
@@ -90,6 +99,29 @@
             <span class="string-count"><span id="stringCount">0</span> <span>STRINGS</span></span>
           </div>
           <p class="panel-description">Longer lines play lower notes. Choose a key and scale; each line's pitch follows its length.</p>
+          <label class="instrument-select-label">INSTRUMENT
+            <select id="instrumentSelect" aria-label="Instrument">
+              <optgroup label="Keyboards">
+                <option value="piano">Piano</option><option value="organ">Organ</option>
+              </optgroup>
+              <optgroup label="Plucked strings">
+                <option value="guitar">Acoustic guitar</option><option value="harp">Harp</option>
+              </optgroup>
+              <optgroup label="Bowed strings">
+                <option value="violin">Violin</option><option value="cello">Cello</option>
+              </optgroup>
+              <optgroup label="Percussion">
+                <option value="drum-kit">Drum kit</option><option value="xylophone">Xylophone</option>
+              </optgroup>
+              <optgroup label="Woodwinds">
+                <option value="flute">Flute</option><option value="clarinet">Clarinet</option>
+              </optgroup>
+              <optgroup label="Brass">
+                <option value="trumpet">Trumpet</option><option value="trombone">Trombone</option>
+              </optgroup>
+            </select>
+          </label>
+          <p class="guide-note">Each instrument has its own sound and playable note range.</p>
           <div class="scale-controls">
             <label class="select-label">KEY
               <select id="keySelect" aria-label="Root key">

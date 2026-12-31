@@ -75,6 +75,13 @@ h1 span { color: #bf91ed; }
 .hand-legend { display: none; position: absolute; z-index: 2; left: 20px; bottom: 18px; align-items: center; gap: 8px; color: rgba(238, 229, 247, .62); font: 8px "DM Mono", monospace; letter-spacing: .09em; pointer-events: none; }
 .stage.camera-on .hand-legend { display: flex; }
 .legend-point { width: 7px; height: 7px; background: #f4a2ff; border-radius: 50%; box-shadow: 0 0 9px #e38eff; }
+.instrument-info { position: absolute; z-index: 2; left: 14px; bottom: 48px; width: min(282px, calc(100% - 28px)); min-height: 75px; padding: 8px 11px 8px 7px; display: flex; align-items: center; gap: 9px; border: 1px solid rgba(220, 188, 255, .2); border-radius: 8px; background: rgba(13, 11, 19, .8); box-shadow: 0 7px 22px rgba(0,0,0,.18); pointer-events: none; backdrop-filter: blur(8px); }
+.instrument-info img { width: 78px; height: 60px; flex: 0 0 78px; object-fit: contain; }
+.instrument-info-copy { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.instrument-category { color: #b89acb; font: 7px "DM Mono", monospace; letter-spacing: .1em; }
+.instrument-info-copy strong { color: #f0eaf7; font-size: 11px; font-weight: 700; }
+.instrument-info-copy > span:not(.instrument-category) { color: #b0a9b7; font-size: 8px; line-height: 1.4; }
+.instrument-info-copy small { overflow: hidden; color: #a98fc4; font: 7px "DM Mono", monospace; text-overflow: ellipsis; white-space: nowrap; }
 .pitch-readout { position: absolute; z-index: 2; right: 20px; bottom: 16px; display: flex; align-items: flex-end; gap: 9px; pointer-events: none; }
 .pitch-caption { color: rgba(233, 226, 241, .48); font: 8px "DM Mono", monospace; letter-spacing: .08em; padding-bottom: 4px; }
 .pitch-readout strong { color: #e5c6ff; font: 500 19px "DM Mono", monospace; text-shadow: 0 0 15px hsla(var(--note-hue), 100%, 75%, .55); }
@@ -105,9 +112,14 @@ h1 span { color: #bf91ed; }
 .string-count { color: #c89aff; font: 12px "DM Mono", monospace; padding-bottom: 3px; }
 .string-count > span:last-child { color: #77737f; font-size: 7px; margin-left: 3px; }
 .panel-description { color: #898691; font-size: 10px; line-height: 1.65; margin: 11px 0 15px; }
+.instrument-select-label { color: #898491; display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; font: 8px "DM Mono", monospace; letter-spacing: .08em; }
+.instrument-select-label select { width: 100%; height: 34px; padding: 0 9px; color: #e3dce9; background: #17141e; border: 1px solid rgba(207,158,255,.24); border-radius: 5px; font: 10px "Manrope", sans-serif; cursor: pointer; }
+.instrument-select-label select:hover { border-color: rgba(207,158,255,.52); }
+.guide-note { color: #77737f; font-size: 8px; line-height: 1.5; margin: 0 0 12px; }
 .scale-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
 .select-label { color: #898491; display: flex; flex-direction: column; gap: 6px; font: 8px "DM Mono", monospace; letter-spacing: .08em; }
 .select-label select { width: 100%; height: 32px; padding: 0 9px; color: #e3dce9; background: #17141e; border: 1px solid rgba(255,255,255,.11); border-radius: 5px; font: 10px "Manrope", sans-serif; cursor: pointer; }
+.select-label select:disabled { opacity: .45; cursor: not-allowed; }
 .string-list { display: flex; flex-direction: column; gap: 7px; min-height: 62px; max-height: 250px; overflow-y: auto; padding-right: 3px; }
 .string-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) 27px; align-items: center; gap: 9px; min-height: 31px; padding: 2px 3px; border: 1px solid transparent; border-radius: 6px; }
 .string-row.selected { border-color: color-mix(in srgb, var(--row-color) 40%, transparent); background: color-mix(in srgb, var(--row-color) 7%, transparent); }

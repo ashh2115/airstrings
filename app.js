@@ -5,6 +5,87 @@ const SCALE_INTERVALS = {
   minor: [0, 2, 3, 5, 7, 8, 10],
 };
 const NOTE_NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+const INSTRUMENTS = {
+  piano: {
+    name: "Piano", category: "KEYBOARD", range: "A0–C8",
+    facts: "88 keys cover the full chromatic scale.",
+    baseMidi: 48, span: 36, attack: 0.008, peak: 0.25, release: 0.85,
+    harmonics: [0, 1, .52, .31, .18, .11, .065, .035],
+  },
+  organ: {
+    name: "Organ", category: "KEYBOARD", range: "C2–C7",
+    facts: "Pipe and drawbar organs sustain notes while held.",
+    baseMidi: 48, span: 36, attack: 0.025, peak: 0.19, release: 0.13, sustain: true,
+    harmonics: [0, 1, .75, .05, .53, .03, .34, .02, .22],
+  },
+  guitar: {
+    name: "Acoustic guitar", category: "PLUCKED STRINGS", range: "E2–E6",
+    facts: "Standard open strings: E2 · A2 · D3 · G3 · B3 · E4.",
+    baseMidi: 40, span: 24, attack: 0.004, peak: 0.28, release: 0.7,
+    harmonics: [0, 1, .78, .46, .28, .17, .09, .045],
+  },
+  harp: {
+    name: "Harp", category: "PLUCKED STRINGS", range: "C1–G7",
+    facts: "Seven pedals change each string's pitch by a semitone.",
+    baseMidi: 36, span: 36, attack: 0.003, peak: 0.26, release: 0.9,
+    harmonics: [0, 1, .64, .39, .22, .13, .075, .04],
+  },
+  violin: {
+    name: "Violin", category: "BOWED STRINGS", range: "G3–E7",
+    facts: "Tuned in fifths: G3 · D4 · A4 · E5.",
+    baseMidi: 55, span: 24, attack: 0.045, peak: 0.18, release: 0.16, sustain: true, vibrato: 4.5,
+    harmonics: [0, 1, .77, .62, .48, .36, .25, .17, .11],
+  },
+  cello: {
+    name: "Cello", category: "BOWED STRINGS", range: "C2–A5",
+    facts: "Its four strings are tuned C2 · G2 · D3 · A3.",
+    baseMidi: 36, span: 24, attack: 0.06, peak: 0.2, release: 0.18, sustain: true, vibrato: 3,
+    harmonics: [0, 1, .69, .52, .4, .29, .19, .12, .075],
+  },
+  "drum-kit": {
+    name: "Drum kit", category: "PERCUSSION", range: "Unpitched",
+    facts: "Strings trigger kit hits: kick · snare · tom · hats · cymbal.",
+    baseMidi: 36, span: 24,
+    pads: [
+      { name: "Kick", midi: 36, type: "kick" },
+      { name: "Snare", midi: 38, type: "snare" },
+      { name: "Low tom", midi: 45, type: "tom" },
+      { name: "Closed hat", midi: 42, type: "hat" },
+      { name: "Open hat", midi: 46, type: "open-hat" },
+      { name: "Crash", midi: 49, type: "crash" },
+    ],
+  },
+  xylophone: {
+    name: "Xylophone", category: "PERCUSSION · PITCHED", range: "F4–C8",
+    facts: "Each wooden bar plays a distinct pitched note.",
+    baseMidi: 65, span: 24, attack: 0.003, peak: 0.24, release: 0.5,
+    harmonics: [0, 1, .82, .33, .12, .035, .012],
+  },
+  flute: {
+    name: "Flute", category: "WOODWIND", range: "C4–D7",
+    facts: "A C flute sounds written notes at concert pitch.",
+    baseMidi: 60, span: 24, attack: 0.035, peak: 0.17, release: 0.12, sustain: true,
+    harmonics: [0, 1, .095, .024, .012, .006],
+  },
+  clarinet: {
+    name: "Clarinet", category: "WOODWIND", range: "E3–C7",
+    facts: "Its cylindrical bore gives the low notes a mellow tone.",
+    baseMidi: 52, span: 24, attack: 0.025, peak: 0.18, release: 0.13, sustain: true,
+    harmonics: [0, 1, 0, .66, 0, .4, 0, .24, 0, .14],
+  },
+  trumpet: {
+    name: "Trumpet", category: "BRASS", range: "F♯3–D6",
+    facts: "The common B♭ trumpet sounds a whole step below written pitch.",
+    baseMidi: 58, span: 24, attack: 0.018, peak: 0.2, release: 0.11, sustain: true,
+    harmonics: [0, 1, .81, .68, .55, .43, .33, .24, .16],
+  },
+  trombone: {
+    name: "Trombone", category: "BRASS", range: "E2–B♭5",
+    facts: "A slide changes pitch continuously before each note settles.",
+    baseMidi: 40, span: 24, attack: 0.04, peak: 0.2, release: 0.13, sustain: true,
+    harmonics: [0, 1, .62, .55, .42, .32, .22, .15],
+  },
+};
 const MIN_DRAW_LENGTH = 42;
 const PINCH_START_DISTANCE = 32;
 const PINCH_RELEASE_DISTANCE = 46;
@@ -32,6 +113,12 @@ const recordingLabel = document.querySelector("#recordingLabel");
 const toast = document.querySelector("#toast");
 const keySelect = document.querySelector("#keySelect");
 const scaleSelect = document.querySelector("#scaleSelect");
+const instrumentSelect = document.querySelector("#instrumentSelect");
+const instrumentImage = document.querySelector("#instrumentImage");
+const instrumentCategory = document.querySelector("#instrumentCategory");
+const instrumentName = document.querySelector("#instrumentName");
+const instrumentFacts = document.querySelector("#instrumentFacts");
+const instrumentRange = document.querySelector("#instrumentRange");
 const stringCount = document.querySelector("#stringCount");
 const stageTuning = document.querySelector("#stageTuning");
 const removeSelectedButton = document.querySelector("#removeSelectedButton");
@@ -106,27 +193,69 @@ function saveStrings() {
 function loadSettings() {
   try {
     const saved = localStorage.getItem(SETTINGS_KEY);
-    if (!saved) return { key: "0", scale: "major" };
+    if (!saved) return { key: "0", scale: "major", instrument: "piano" };
     const settings = JSON.parse(saved);
     if (!settings || !/^(0|[1-9]|1[01])$/.test(settings.key) ||
-        !Object.prototype.hasOwnProperty.call(SCALE_INTERVALS, settings.scale)) {
+        !Object.prototype.hasOwnProperty.call(SCALE_INTERVALS, settings.scale) ||
+        (settings.instrument !== undefined && !Object.prototype.hasOwnProperty.call(INSTRUMENTS, settings.instrument))) {
       throw new TypeError("Saved tuning settings have an invalid format.");
     }
-    return settings;
+    return { ...settings, instrument: settings.instrument || "piano" };
   } catch (error) {
     console.error("Could not load tuning settings:", error);
-    showToast("Saved tuning could not be loaded. Using C Major.");
-    return { key: "0", scale: "major" };
+    showToast("Saved tuning could not be loaded. Using piano in C Major.");
+    return { key: "0", scale: "major", instrument: "piano" };
   }
 }
 
 function saveSettings() {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ key: keySelect.value, scale: scaleSelect.value }));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify({
+      key: keySelect.value,
+      scale: scaleSelect.value,
+      instrument: instrumentSelect.value,
+    }));
   } catch (error) {
     console.error("Could not save tuning settings:", error);
     showToast("Could not save your key and scale in this browser.");
   }
+}
+
+function selectedInstrument() {
+  return INSTRUMENTS[instrumentSelect.value] || INSTRUMENTS.piano;
+}
+
+function instrumentArtwork(id) {
+  const drawings = {
+    piano: '<rect x="13" y="22" width="62" height="34" rx="3"/><path d="M13 48h62M23 48v8m10-8v8m10-8v8m10-8v8m10-8v8"/><path d="M24 22v16m12-16v16m12-16v16m12-16v16" class="dark"/>',
+    organ: '<path d="M18 18v20m9-24v24m9-21v21m9-17v17m9-22v22m9-18v18" class="thin"/><rect x="13" y="39" width="62" height="19" rx="3"/><path d="M13 50h62m-51 0v8m12-8v8m12-8v8m12-8v8"/>',
+    guitar: '<path d="M43 14 38 27c-8-3-17 1-20 9-4 10 4 20 14 20 8 0 14-6 14-14 0-3-1-6-3-8l11-11-11-9Z"/><path d="m48 20 18-10 8 8-17 13m-28 7h13m-15 5h13m-9-10v17" class="thin"/>',
+    harp: '<path d="M20 57V25c0-9 9-13 18-13h24l7 45H20Zm8-3 29-39m-25 39 24-36m-20 36 19-32m-14 32 14-27m-8 27 9-22m-3 22 4-17" class="thin"/>',
+    violin: '<path d="m43 12-4 13c-8-4-15 1-13 9 1 4 4 6 4 8s-3 4-4 8c-2 8 5 13 13 8l5-4 5 4c8 5 15 0 13-8-1-4-4-6-4-8s3-4 4-8c2-8-5-13-13-9l-4-13h-2Zm1 2v48m-5-29h10m-10 13h10" class="thin"/>',
+    cello: '<path d="m43 10-3 17c-10-4-18 2-15 11 2 5 5 7 5 9s-3 5-4 10c-2 9 7 13 15 7l4-4 5 4c8 6 17 2 15-7-1-5-4-8-4-10s3-4 5-9c3-9-5-15-15-11l-4-17h-4Zm2 3v52m-8-32h16m-15 15h14" class="thin"/>',
+    "drum-kit": '<ellipse cx="43" cy="45" rx="20" ry="12"/><ellipse cx="43" cy="45" rx="13" ry="7"/><path d="M18 20h20v13H18zm30 1h18v12H48zM28 58v6m30-6v6M20 64h18m18 0h14"/><path d="M22 17h13m21 1h12" class="thin"/>',
+    xylophone: '<path d="m17 23 45 5-3 7-45-5zm-4 12 45 5-3 7-45-5zm-3 12 45 5-3 7-45-5z"/><path d="m55 13 17 8m-4-11-17 19" class="thin"/>',
+    flute: '<path d="m15 42 55-8 2 8-55 8z"/><path d="m27 39 2 8m8-10 2 8m8-10 2 8m8-10 2 8m8-10 2 8" class="thin"/>',
+    clarinet: '<path d="m36 15 12 2 2 34-16-2zm-5 34h19l-2 9-15-2zm6-26h10m-9 8h10m-9 8h10" class="thin"/>',
+    trumpet: '<path d="M17 36h30l20-13v34L47 44H17zm30 0v8m-20-8v8"/><path d="M30 45v11m10-11v11m10-12v10m-25-24v6m10-6v6m10-6v6" class="thin"/>',
+    trombone: '<path d="M14 26h45l12 8H14zm0 19h45l12 8H14z"/><path d="M24 26v27m10-27v27m10-27v27m10-27v27" class="thin"/>',
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 88 72" fill="none" stroke="#e2c3ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><defs><linearGradient id="instrument-glow" x1="12" y1="12" x2="76" y2="60" gradientUnits="userSpaceOnUse"><stop stop-color="#e0adff"/><stop offset="1" stop-color="#80dfff"/></linearGradient></defs><g stroke="url(#instrument-glow)">${drawings[id] || drawings.piano}</g><style>.dark{stroke:#15121c;stroke-width:4}.thin{stroke-width:1.6}</style></svg>`;
+}
+
+function renderInstrumentInfo() {
+  const instrument = selectedInstrument();
+  instrumentImage.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(instrumentArtwork(instrumentSelect.value))}`;
+  instrumentImage.alt = `${instrument.name} illustration`;
+  instrumentCategory.textContent = instrument.category;
+  instrumentName.textContent = instrument.name;
+  instrumentFacts.textContent = instrument.facts;
+  instrumentRange.textContent = instrument.pads
+    ? `DRUM HITS · ${instrument.pads.map(pad => pad.name).join(" · ")}`
+    : `NOTE RANGE · ${instrument.range}`;
+  const isUnpitched = Boolean(instrument.pads);
+  keySelect.disabled = isUnpitched;
+  scaleSelect.disabled = isUnpitched;
 }
 
 function stageSize() {
@@ -162,12 +291,20 @@ function noteForPoints(points, width, height) {
   const maxLength = Math.max(120, Math.min(width, height) * 0.95);
   const length = polylineLength(points, width, height);
   const boundedLength = Math.max(maxLength / 4, Math.min(maxLength, length));
-  const desiredSemitones = 24 * Math.log2(maxLength / boundedLength);
-  const rootMidi = 60 + Number(keySelect.value);
+  const instrument = selectedInstrument();
+  if (instrument.pads) {
+    const position = (1 - boundedLength / maxLength) / .75;
+    const padIndex = Math.round(position * (instrument.pads.length - 1));
+    const pad = instrument.pads[padIndex];
+    return { ...noteFromMidi(pad.midi), name: pad.name, type: pad.type, pitched: false, length };
+  }
+  const desiredSemitones = (instrument.span / 2) * Math.log2(maxLength / boundedLength);
+  const rootOffset = (Number(keySelect.value) - (instrument.baseMidi % 12) + 12) % 12;
+  const rootMidi = instrument.baseMidi + rootOffset;
   const intervals = SCALE_INTERVALS[scaleSelect.value];
   let closestSemitone = 0;
   let closestDistance = Infinity;
-  for (let semitone = 0; semitone <= 24; semitone++) {
+  for (let semitone = 0; semitone <= instrument.span; semitone++) {
     if (!intervals.includes(semitone % 12)) continue;
     const distance = Math.abs(semitone - desiredSemitones);
     if (distance < closestDistance) {
@@ -175,7 +312,7 @@ function noteForPoints(points, width, height) {
       closestSemitone = semitone;
     }
   }
-  return { ...noteFromMidi(rootMidi + closestSemitone), length };
+  return { ...noteFromMidi(rootMidi + closestSemitone), length, pitched: true };
 }
 
 function noteForString(string, width, height) {
@@ -191,7 +328,10 @@ function renderStrings() {
   list.replaceChildren();
   stringCount.textContent = String(strings.length).padStart(2, "0");
   const { width, height } = stageSize();
-  stageTuning.textContent = `${keySelect.options[keySelect.selectedIndex].text} ${scaleSelect.value.toUpperCase()}`;
+  const instrument = selectedInstrument();
+  stageTuning.textContent = instrument.pads
+    ? `${instrument.name.toUpperCase()}`
+    : `${instrument.name.toUpperCase()} · ${keySelect.options[keySelect.selectedIndex].text} ${scaleSelect.value.toUpperCase()}`;
   strings.forEach((string, index) => {
     const note = noteForString(string, width, height);
     const row = document.createElement("div");
@@ -287,7 +427,8 @@ function drawPolyline(points, width, height, color, thickness, time, vibration =
 function drawNoteLabel(points, note, width, height) {
   const bottomPoint = points.reduce((lowest, point) => point.y > lowest.y ? point : lowest);
   const label = pointInPixels(bottomPoint, width, height);
-  const text = `${note.name} · ${Math.round(note.frequency)} Hz · ${Math.round(note.length)} px`;
+  const pitchLabel = note.pitched ? `${Math.round(note.frequency)} Hz` : "DRUM HIT";
+  const text = `${note.name} · ${pitchLabel} · ${Math.round(note.length)} px`;
   ctx.font = '9px "DM Mono", monospace';
   const textWidth = ctx.measureText(text).width;
   label.x = Math.max(textWidth / 2 + 7, Math.min(width - textWidth / 2 - 7, label.x));
@@ -630,40 +771,99 @@ function playString(id, options = {}) {
   if (string) playNote(noteForString(string), { ...options, stringId: id });
 }
 
+function playDrum(note) {
+  const start = audioContext.currentTime;
+  const duration = note.type === "crash" ? 1 : note.type === "open-hat" ? 0.42 : 0.22;
+  const buffer = audioContext.createBuffer(1, Math.ceil(audioContext.sampleRate * duration), audioContext.sampleRate);
+  const noise = buffer.getChannelData(0);
+  for (let index = 0; index < noise.length; index++) {
+    noise[index] = (Math.random() * 2 - 1) * (1 - index / noise.length);
+  }
+  const source = audioContext.createBufferSource();
+  source.buffer = buffer;
+  const filter = audioContext.createBiquadFilter();
+  filter.type = note.type.includes("hat") || note.type === "crash" ? "highpass" : "lowpass";
+  filter.frequency.setValueAtTime(note.type.includes("hat") || note.type === "crash" ? 5500 : 1800, start);
+  const noiseGain = audioContext.createGain();
+  noiseGain.gain.setValueAtTime(note.type === "kick" ? .055 : .22, start);
+  noiseGain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+  source.connect(filter).connect(noiseGain).connect(audioContext.destination);
+  source.start(start);
+  source.stop(start + duration);
+
+  if (note.type === "kick" || note.type === "tom" || note.type === "snare") {
+    const oscillator = audioContext.createOscillator();
+    const toneGain = audioContext.createGain();
+    oscillator.type = "sine";
+    const initialFrequency = note.type === "kick" ? 145 : note.type === "tom" ? 190 : 185;
+    const finalFrequency = note.type === "kick" ? 42 : note.type === "tom" ? 75 : 120;
+    const toneDuration = note.type === "kick" ? .24 : .17;
+    oscillator.frequency.setValueAtTime(initialFrequency, start);
+    oscillator.frequency.exponentialRampToValueAtTime(finalFrequency, start + toneDuration);
+    toneGain.gain.setValueAtTime(note.type === "snare" ? .12 : .34, start);
+    toneGain.gain.exponentialRampToValueAtTime(.0001, start + toneDuration);
+    oscillator.connect(toneGain).connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + toneDuration);
+  }
+}
+
 function playNote(note, options = {}) {
   ensureAudio();
   const start = audioContext.currentTime;
-  const duration = options.duration || 1.15;
-  const harmonics = new Float32Array([0, 1, .55, .28, .15, .09, .05]);
-  const phases = new Float32Array(harmonics.length);
-  const wave = audioContext.createPeriodicWave(harmonics, phases, { disableNormalization: false });
-  const oscillator = audioContext.createOscillator();
-  const filter = audioContext.createBiquadFilter();
-  const gain = audioContext.createGain();
-  oscillator.setPeriodicWave(wave);
-  oscillator.frequency.setValueAtTime(note.frequency, start);
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(Math.min(7000, note.frequency * 9), start);
-  gain.gain.setValueAtTime(.0001, start);
-  gain.gain.exponentialRampToValueAtTime(.28, start + .012);
-  gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
-  oscillator.connect(filter).connect(gain).connect(audioContext.destination);
-  oscillator.start(start);
-  oscillator.stop(start + duration + .03);
+  const instrument = INSTRUMENTS[options.instrumentId || instrumentSelect.value] || INSTRUMENTS.piano;
+  if (instrument.pads) {
+    playDrum(note);
+  } else {
+    const duration = options.duration || 1.15;
+    const harmonics = new Float32Array(instrument.harmonics);
+    const imaginary = new Float32Array(harmonics.length);
+    const wave = audioContext.createPeriodicWave(harmonics, imaginary, { disableNormalization: false });
+    const oscillator = audioContext.createOscillator();
+    const filter = audioContext.createBiquadFilter();
+    const gain = audioContext.createGain();
+    oscillator.setPeriodicWave(wave);
+    oscillator.frequency.setValueAtTime(note.frequency, start);
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(Math.min(9000, note.frequency * 10), start);
+    gain.gain.setValueAtTime(.0001, start);
+    gain.gain.exponentialRampToValueAtTime(instrument.peak, start + instrument.attack);
+    if (instrument.sustain) {
+      gain.gain.setValueAtTime(instrument.peak, start + Math.max(instrument.attack, duration - instrument.release));
+    }
+    gain.gain.exponentialRampToValueAtTime(.0001, start + duration);
+    oscillator.connect(filter).connect(gain).connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + duration + .03);
+
+    if (instrument.vibrato) {
+      const vibrato = audioContext.createOscillator();
+      const vibratoDepth = audioContext.createGain();
+      vibrato.frequency.setValueAtTime(5.2, start);
+      vibratoDepth.gain.setValueAtTime(note.frequency * (2 ** (instrument.vibrato / 1200) - 1), start);
+      vibrato.connect(vibratoDepth).connect(oscillator.frequency);
+      vibrato.start(start + instrument.attack);
+      vibrato.stop(start + duration);
+    }
+  }
 
   if (options.stringId) {
     const string = strings.find(item => item.id === options.stringId);
     if (string) string.lastPlayedAt = performance.now();
   }
   pitchName.textContent = note.name;
-  pitchFrequency.textContent = `${Math.round(note.frequency)} HZ`;
+  pitchFrequency.textContent = note.pitched === false ? "PERCUSSION" : `${Math.round(note.frequency)} HZ`;
   stage.style.setProperty("--note-hue", hueForMidi(note.midi));
   stage.classList.add("flash");
   clearTimeout(flashTimer);
   flashTimer = setTimeout(() => stage.classList.remove("flash"), 270);
 
   if (recording && !options.fromPlayback) {
-    recordedNotes.push({ midi: note.midi, time: performance.now() - recordingStartedAt });
+    recordedNotes.push({
+      note: { ...note },
+      instrumentId: options.instrumentId || instrumentSelect.value,
+      time: performance.now() - recordingStartedAt,
+    });
     updateRecordingUI();
   }
 }
@@ -706,8 +906,8 @@ function playRecording() {
   if (!recordedNotes.length) return;
   stopPlayback();
   const firstTime = recordedNotes[0].time;
-  recordedNotes.forEach(({ midi, time }) => {
-    const timer = setTimeout(() => playNote(noteFromMidi(midi), { fromPlayback: true }), Math.max(0, time - firstTime));
+  recordedNotes.forEach(({ note, instrumentId, time }) => {
+    const timer = setTimeout(() => playNote(note, { instrumentId, fromPlayback: true }), Math.max(0, time - firstTime));
     playbackTimers.push(timer);
   });
   showToast("Playing your recorded melody");
@@ -863,6 +1063,8 @@ strings = loadStrings();
 const savedSettings = loadSettings();
 keySelect.value = savedSettings.key;
 scaleSelect.value = savedSettings.scale;
+instrumentSelect.value = savedSettings.instrument;
+renderInstrumentInfo();
 renderStrings();
 resizeCanvas();
 cameraPrompt.classList.toggle("hidden", strings.length > 0);
@@ -896,6 +1098,11 @@ keySelect.addEventListener("change", () => {
 });
 scaleSelect.addEventListener("change", () => {
   saveSettings();
+  renderStrings();
+});
+instrumentSelect.addEventListener("change", () => {
+  saveSettings();
+  renderInstrumentInfo();
   renderStrings();
 });
 window.addEventListener("keydown", event => {
